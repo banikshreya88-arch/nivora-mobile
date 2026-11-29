@@ -1,10 +1,5 @@
-name: Build NIVORA Android APK
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
+name: Build NIVORA APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,18 +9,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Generate Debug Keystore
+        run: keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Build Debug APK
+        run: |
+          if [ -f ./gradlew ]; then chmod +x ./gradlew && ./gradlew assembleDebug; else gradle assembleDebug; fi
+      - uses: actions/upload-artifact@v4
         with:
-          flutter-version: '3.27.4'
-          channel: 'stable'
-      - name: Get Flutter dependencies
-        working-directory: android_app
-        run: flutter pub get
-      - name: Build APK
-        working-directory: android_app
-        run: flutter build apk --release --android-skip-build-dependency-validation
-      - name: Upload NIVORA APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: NIVORA-Android-APK
-          path: android_app/build/app/outputs/flutter-apk/app-release.apk
+          name: NIVORA-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
