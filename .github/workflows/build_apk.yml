@@ -16,7 +16,8 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.27.4'
+          channel: 'stable'
       - name: Get Flutter dependencies
         working-directory: android_app
         run: flutter pub get
